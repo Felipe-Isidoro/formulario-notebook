@@ -1,0 +1,105 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Solicitação - TI Mauá</title>
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+    <style>
+        body { font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; background-color: #f0f2f5; display: flex; justify-content: center; padding: 20px; }
+        .card { background: white; padding: 30px; border-radius: 12px; box-shadow: 0 4px 15px rgba(0,0,0,0.1); width: 100%; max-width: 450px; }
+        h2 { color: #004a99; text-align: center; margin-bottom: 25px; }
+        label { font-weight: bold; display: block; margin-top: 15px; color: #333; }
+        input, select { width: 100%; padding: 12px; margin-top: 5px; border: 1px solid #ddd; border-radius: 6px; box-sizing: border-box; font-size: 16px; }
+        button { width: 100%; background-color: #004a99; color: white; padding: 15px; border: none; border-radius: 6px; font-size: 18px; font-weight: bold; margin-top: 25px; cursor: pointer; transition: background 0.3s; }
+        button:hover { background-color: #003366; }
+        .checkbox-container { display: flex; align-items: flex-start; margin-top: 20px; gap: 10px; font-size: 14px; }
+        .checkbox-container input { width: auto; margin-top: 3px; }
+    </style>
+</head>
+<body>
+    <div class="card">
+        <h2>Solicitação de Notebook</h2>
+        <form id="formNotebook">
+            <label>Nome Completo</label>
+            <input type="text" id="aluno_nome" required placeholder="Digite seu nome">
+
+            <label>E-mail Institucional (@maua.br)</label>
+            <input type="email" id="aluno_ra" required placeholder="exemplo@maua.br">
+
+            <label>Curso</label>
+            <select id="curso" required>
+                <option value="">Selecione seu curso</option>
+                <option value="Engenharia de Computação">Engenharia de Computação</option>
+                <option value="Ciência da Computação">Ciência da Computação</option>
+                <option value="Sistemas de Informação">Sistemas de Informação</option>
+                <option value="Design">Design</option>
+                <option value="Outros">Outros</option>
+            </select>
+
+            <label>Semestre/Ano</label>
+            <select id="semestre" required>
+                <option value="1º Semestre/1º Ano">1º Semestre/1º Ano</option>
+                <option value="2º Semestre/2º Ano">2º Semestre/2º Ano</option>
+                <option value="3º Semestre/3º Ano">3º Semestre/3º Ano</option>
+                <option value="4º Semestre/4º Ano">4º Semestre/4º Ano</option>
+            </select>
+
+            <label>Período</label>
+            <select id="periodo" required>
+                <option value="Diurno">Diurno</option>
+                <option value="Noturno">Noturno</option>
+            </select>
+
+            <div class="checkbox-container">
+                <input type="checkbox" id="termos" required>
+                <label for="termos">Li o documento e aceito os termos de uso do notebook.</label>
+            </div>
+
+            <button type="submit" id="btnEnviar">Enviar Solicitação</button>
+        </form>
+    </div>
+
+    <script>
+        // SUBSTITUA PELOS SEUS DADOS DO SUPABASE (Project Settings > API)
+        const SUPABASE_URL = 'https://ywcaudaezrilorfizoxt.supabase.co';
+        const SUPABASE_KEY = 'sb_publishable_mUpjLFVoA8fVUWSNfFMfqA_H1Va5viT';
+        const _supabase = supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
+
+        const form = document.getElementById('formNotebook');
+        
+        form.addEventListener('submit', async (e) => {
+            e.preventDefault();
+            const btn = document.getElementById('btnEnviar');
+            btn.innerText = 'Enviando...';
+            btn.disabled = true;
+
+            console.log("Tentando conectar em:", SUPABASE_URL);
+            console.log("Tabela alvo: movimentacao");
+            const { error } = await _supabase
+                .from('movimentacao')
+                .insert([{
+                    aluno_nome: document.getElementById('aluno_nome').value,
+                    aluno_ra: document.getElementById('aluno_ra').value,
+                    situacao: 'Solicitado',
+                    // Note: Certifique-se de que criou estas colunas no Supabase antes
+                    curso: document.getElementById('curso').value,
+                    semestre: document.getElementById('semestre').value,
+                    periodo: document.getElementById('periodo').value
+                    
+                }]);
+
+            if (error) {
+                alert('Erro ao enviar: ' + error.message);
+                btn.innerText = 'Enviar Solicitação';
+                btn.disabled = false;
+            } else {
+                alert('Solicitação enviada com sucesso! Procure o atendente no balcão.');
+                form.reset();
+                btn.innerText = 'Enviar Solicitação';
+                btn.disabled = false;
+            }
+        });
+    </script>
+</body>
+</html>
